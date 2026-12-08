@@ -1,0 +1,31 @@
+name: Biweekly Empty Commit
+
+on:
+  schedule:
+    # 每月 1 日和 15 日的 00:00 UTC 触发
+    - cron: '0 0 1,15 * *'
+  # 允许手动触发以便测试
+  workflow_dispatch:
+
+permissions:
+  contents: write # 授予推送提交的权限
+
+jobs:
+  empty-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # 获取完整历史，确保推送时不会出现问题
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Create empty commit
+        run: |
+          git commit --allow-empty -m "chore: biweekly empty commit [skip ci]"
+          git push
